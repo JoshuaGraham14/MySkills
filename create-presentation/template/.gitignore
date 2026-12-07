@@ -1,0 +1,8 @@
+node_modules
+dist
+*.local
+.DS_Store
+
+# raw footage stays out; the deck plays the compressed copies in public/media and media/clips
+media/raw/
+tsconfig.tsbuildinfo

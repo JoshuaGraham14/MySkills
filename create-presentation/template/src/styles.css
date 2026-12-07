@@ -1,0 +1,417 @@
+/* Self-hosted fonts only, from @fontsource (src/main.tsx): the deck has to run with no network
+   (venue Wi-Fi). */
+
+:root {
+  /* The Studio look (looks/studio.md). Change these, and the two faces, to re-brand the deck. */
+  --ink: #0d0f14; /* the window and stage background */
+  --panel: #181b23; /* tiles, panels */
+  --accent: #ff5a36; /* the one accent: the reveal block, highlights, the duotone layer of icons */
+  --pale: #ffe1d6; /* ledes, the second reveal block */
+  --white: #ffffff;
+  --green: #3dd68c;
+  --red: #ff4d6a;
+  --yellow: #ffc940;
+  --purple: #8b7cff;
+
+  --display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --text: "Inter", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: var(--ink);
+  color: var(--white);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The stage is always 1920 x 1080 and scaled to fit, so the layout is identical on the laptop
+   and on the projector. Centred by hand rather than with grid: a grid stops centring an
+   item wider than itself, so on any window narrower than 1920 css px the stage slid off right. */
+.viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  /* see-through: the window behind it carries each look's colour and dot grid (Deck), so they
+     run out to the edges of the screen, not just the 16:9 stage */
+  transform: translate(-50%, -50%) scale(var(--scale, 1));
+  transform-origin: center;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+}
+
+/* a look's window-level backdrop (the dot grids), behind the stage */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dotfield {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* the lights-out between looks (Deck, LIGHTS): over everything but the script box */
+.lights {
+  position: fixed;
+  inset: 0;
+  background: #010201;
+  pointer-events: none;
+}
+
+/* ---------- The look's chrome: the mark top left, the tag top right ---------- */
+
+.chrome {
+  position: absolute;
+  inset: 0;
+}
+
+.chrome__top {
+  position: absolute;
+  top: 64px;
+  left: 120px;
+  right: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+  color: var(--white);
+}
+
+.mark__dot {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* the tag: a pill with a 1px outline */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 24px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  font-family: var(--text);
+  font-weight: 500;
+  font-size: 17px;
+  color: var(--white);
+  white-space: nowrap;
+}
+
+/* ---------- Headlines ---------- */
+
+.headline {
+  position: absolute;
+  left: 112px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+
+/* RevealLine */
+.rl {
+  position: relative;
+  display: block;
+  width: max-content;
+}
+
+.rl__mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.04em 0.04em 0.06em 0;
+  margin: -0.04em -0.04em -0.06em 0;
+}
+
+.rl__words {
+  display: block;
+  will-change: transform, opacity;
+}
+
+.rl__block {
+  position: absolute;
+  left: -0.02em;
+  right: -0.03em;
+  top: 0.06em;
+  bottom: 0.08em;
+  pointer-events: none;
+}
+
+/* ---------- Title ---------- */
+
+.title__h1 {
+  bottom: 118px;
+  font-size: 250px;
+}
+
+.title__comma {
+  display: inline-block;
+  color: var(--accent);
+  transform-origin: 40% 80%;
+}
+
+.title__meta {
+  position: absolute;
+  right: 120px;
+  bottom: 136px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  font-family: var(--text);
+}
+
+.title__meta .name {
+  font-weight: 500;
+  font-size: 26px;
+  color: var(--white);
+}
+
+.title__meta .role {
+  font-weight: 400;
+  font-size: 19px;
+  color: var(--pale);
+  opacity: 0.8;
+}
+
+/* ---------- Highlights ---------- */
+
+.hl-accent {
+  color: var(--accent);
+}
+
+.hl-red {
+  color: var(--red);
+}
+
+/* ---------- Statement: one point per slide ---------- */
+
+.st__h {
+  top: 250px;
+  transform: translateY(0);
+  transition: transform 0.85s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.st__h.is-up {
+  transform: translateY(-64px);
+}
+
+.st__lead {
+  font-size: 140px;
+}
+
+.st__word {
+  margin-top: 26px;
+  font-size: 330px;
+}
+
+.st__dot {
+  display: inline-block;
+  color: var(--accent);
+  transform-origin: 50% 90%;
+}
+
+.st__more {
+  position: absolute;
+  left: 112px;
+  top: 760px;
+}
+
+.st__not {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  gap: 56px;
+}
+
+.st__not li {
+  position: relative;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 58px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--pale);
+  opacity: 0.8;
+}
+
+.st__not i {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: 50%;
+  height: 9px;
+  background: var(--red);
+  transform-origin: 0 50%;
+}
+
+.st__claim {
+  position: relative;
+  left: 0;
+  margin-top: 48px;
+  font-size: 96px;
+}
+
+/* ---------- Script panel (S) ---------- */
+
+.script {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10;
+  width: 600px;
+  height: 380px;
+  min-width: 380px;
+  min-height: 220px;
+  resize: both;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: rgba(24, 27, 35, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
+  font-family: var(--text);
+  color: var(--white);
+}
+
+.script__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 12px 12px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 13px;
+}
+
+.script__kicker {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+.script__slide {
+  flex: 1;
+  min-width: 0;
+  color: var(--pale);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.script__slide b {
+  margin-left: 10px;
+  font-weight: 500;
+  color: var(--white);
+}
+
+.script__status {
+  white-space: nowrap;
+  color: var(--pale);
+  opacity: 0.85;
+}
+
+.script__status::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--green);
+}
+
+.script__status.is-saving::before,
+.script__status.is-loading::before {
+  background: var(--yellow);
+}
+
+.script__status.is-local::before {
+  background: var(--red);
+}
+
+.script__nav {
+  display: flex;
+  gap: 4px;
+}
+
+.script__nav button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: transparent;
+  color: var(--white);
+  font: 500 16px var(--text);
+  cursor: pointer;
+}
+
+.script__nav button:hover {
+  border-color: var(--white);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.script__text {
+  flex: 1;
+  resize: none;
+  border: 0;
+  outline: none;
+  padding: 18px 20px;
+  background: transparent;
+  color: var(--white);
+  font: 400 17px/1.6 var(--text);
+  caret-color: var(--accent);
+}
+
+.script__text::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.script__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 18px 11px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+}
